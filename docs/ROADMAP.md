@@ -22,3 +22,11 @@ Track each seeded issue: reproduction success, verified fix, regression outcome,
 
 ## Definition of done
 Acceptance criteria met; tests and lint pass; migrations reviewed; security boundaries respected; documentation updated; no secrets committed; changes reviewed before merge.
+
+## DA-001 implementation record
+Days 1–3 foundation implemented on feature/project-foundation. Compose starts five
+services. The user migration, health and readiness probes, schema validation, backend
+and Angular tests and production UI build were exercised locally. CI and pre-commit
+checks are configured. Dashboard feature pages are placeholders. Merge review remains
+open. Next bounded task is GitHub OAuth state validation and session establishment
+with mocked provider tests before repository access.
