@@ -1,3 +1,13 @@
+x-python: &python
+  build: ./backend
+  env_file:
+    - .env.example
+    - path: .env
+      required: false
+  volumes:
+    - ./backend:/app:ro
+  mem_limit: 768m
+  cpus: 1
 x-check: &check
   interval: 10s
   timeout: 6s
@@ -25,5 +35,23 @@ services:
     healthcheck:
       <<: *check
       test: ["CMD", "redis-cli", "ping"]
+  api:
+    <<: *python
+    command: sh -ec "python manage.py migrate --noinput && uvicorn config.asgi:application --host 0.0.0.0 --port 8000 --reload"
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      <<: *check
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/readiness/', timeout=5)"]
+  worker:
+    <<: *python
+    command: celery -A config worker -l INFO -c 2
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      <<: *check
+      test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$HOSTNAME --timeout 3 | grep -q pong"]
 volumes:
   data:
