@@ -83,6 +83,7 @@ CELERY_BROKER_URL = getenv("CELERY_BROKER_URL", REDIS_URL)
 CELERY_RESULT_BACKEND = getenv("CELERY_RESULT_BACKEND", REDIS_URL)
 CELERY_ACCEPT_CONTENT = ["json"]
 REST_FRAMEWORK = {
+    "EXCEPTION_HANDLER": "config.errors.handle_exception",
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication"
     ],
