@@ -49,3 +49,10 @@ REST replay returns {items,next_cursor}; events ordered by seq. Reconnect reques
 
 ## Errors and policies
 Error shape: {"error":{"code":"INVALID_STATE","message":"Run is not awaiting approval","request_id":"..."}}. 400 validation; 401 unauthenticated; 403 forbidden; 404 missing or inaccessible resource; 409 state conflict/idempotency mismatch/stale base; 429 quota; 503 external dependency unavailable. Never expose stack traces or secrets. Require Idempotency-Key for run creation and publication; same key + different body returns 409. Limit page size to 100; artifact access requires parent run authorization. Webhooks verify HMAC on raw body, deduplicate delivery ID, reject invalid signature. API rate limits configurable; default 60 reads/minute and 10 mutations/minute per user. OpenAPI generated via drf-spectacular and checked in CI; this document is the design contract, not an implemented schema.
+
+## DA-001 public operational endpoints
+GET /api/v1/health/ returns 200 `{"status":"ok"}` without dependency checks.
+GET /api/v1/readiness/ checks PostgreSQL and Redis (including broker and result URLs)
+and returns 200 `{"status":"ready"}` or 503 with the error envelope above.
+Worker execution is monitored separately. GET /api/v1/schema/ and /api/v1/docs/
+serve the implemented OpenAPI schema and Swagger UI. Resource routes above remain planned.

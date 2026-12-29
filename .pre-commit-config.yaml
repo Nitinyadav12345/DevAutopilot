@@ -1,0 +1,15 @@
+repos:
+  - repo: local
+    hooks:
+      - id: backend
+        name: Check Python
+        language: system
+        entry: sh -ec 'cd backend && ruff check . && ruff format --check . && mypy .'
+        files: ^backend/.*\.py$
+        pass_filenames: false
+      - id: frontend
+        name: Check Angular
+        language: system
+        entry: npm --prefix frontend run lint
+        files: ^frontend/
+        pass_filenames: false

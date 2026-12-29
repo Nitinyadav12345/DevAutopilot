@@ -1,0 +1,9 @@
+# Changelog
+
+## Unreleased
+
+### DA-001
+- Added Compose development services for PostgreSQL with pgvector, Redis, ASGI, Celery and Angular.
+- Added Django settings, UUID user migration, health and readiness probes, API errors and Swagger documentation.
+- Added responsive Angular navigation, live connectivity status and clearly marked planned views.
+- Added dependency locks, automated tests, local hooks, GitHub Actions and setup instructions.

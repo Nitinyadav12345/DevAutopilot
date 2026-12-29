@@ -1,0 +1,1 @@
+"""DevAutopilot workspaces application."""
