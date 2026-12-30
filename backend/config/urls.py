@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import include, path
 from drf_spectacular.utils import extend_schema
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework import serializers
@@ -12,20 +12,11 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from .probes import check_dependencies
+from .serializers import ErrorSerializer
 
 
 class StatusSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=["ok", "ready"])
-
-
-class ErrorDetailSerializer(serializers.Serializer):
-    code = serializers.CharField()
-    message = serializers.CharField()
-    request_id = serializers.UUIDField()
-
-
-class ErrorSerializer(serializers.Serializer):
-    error = ErrorDetailSerializer()
 
 
 @extend_schema(responses=StatusSerializer)
@@ -46,6 +37,7 @@ def readiness(request: Request) -> Response:
 
 
 urlpatterns = [
+    path("api/v1/auth/", include("users.urls")),
     path("api/v1/health/", health),
     path("api/v1/readiness/", readiness),
     path("api/v1/schema/", SpectacularAPIView.as_view(), name="schema"),

@@ -6,18 +6,18 @@ The goal is to turn authorized GitHub issues into tested Python or Django patche
 publish a pull request only after explicit approval of the base SHA, patch hash and
 verification manifest.
 
-## DA-001 status
+## DA-002 status
 The foundation includes a working dashboard, API probes, generated schema, UUID users,
 PostgreSQL, Redis and a Celery worker. Feature pages describe planned capabilities.
-There is no login, repository access, indexing, model invocation, sandbox execution
-or publication yet. The dashboard reports API liveness only.
+Optional GitHub sign-in creates a local session. Repository access, indexing,
+model invocation, sandbox execution and publication remain planned. The dashboard reports API liveness only.
 
 ## Local quick start
 Use Git, Docker Engine or Desktop and Docker Compose v2.24+ with ports 4200 and 8000 free.
 From a new checkout on the implementation branch run
 
 ```sh
-git clone -b feature/project-foundation git@github.com:Nitinyadav12345/DevAutopilot.git
+git clone -b feature/github-oauth git@github.com:Nitinyadav12345/DevAutopilot.git
 cd DevAutopilot
 cp -n .env.example .env
 docker compose up --build
@@ -35,11 +35,34 @@ the existing database roles as well.
 - [Swagger UI](http://localhost:8000/api/v1/docs/) loads browser assets from a CDN.
 - [OpenAPI JSON](http://localhost:8000/api/v1/schema/?format=json) describes implemented routes.
 
+## GitHub sign-in
+
+The dashboard works without credentials. To enable [sign-in](http://localhost:4200/login)
+on a local checkout, use a dedicated [GitHub OAuth App](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps).
+This login client is separate from the planned GitHub App installation integration.
+
+1. Set the homepage to `http://localhost:4200` and the authorization callback to
+   `http://localhost:4200/api/v1/auth/github/callback` with no trailing slash.
+2. In your ignored local `.env`, set `GITHUB_OAUTH_CLIENT_ID`,
+   `GITHUB_OAUTH_CLIENT_SECRET` and a stable, randomly generated `DJANGO_SECRET_KEY`.
+   Keep secrets out of the browser, Git and logs. Keep DEBUG off.
+3. Run `docker compose up --build --wait` after changing the environment. Use
+   `localhost` consistently so the callback sees the same session cookie.
+4. Open the login page and choose **Continue with GitHub**. After consent, check
+   the account name in the sidebar. **Sign out** ends only the local session.
+
+For another origin, update FRONTEND_URL, ALLOWED_HOSTS and the registered callback
+together. Use HTTPS outside local development and proxy /api/ on the same origin.
+Omit query strings from proxy logs, especially on OAuth callbacks. Uvicorn access
+logging is disabled in the supplied configuration. No repository scopes are
+requested. The API uses the GitHub token once to read the public identity and
+discards it. Tests use mocked HTTPS responses and real PostgreSQL and Redis.
+
 ## Settings and architecture
 See [.env.example](.env.example). Its database defaults are disposable local values.
 Set a unique stable DJANGO_SECRET_KEY to keep sessions valid across reloads.
 Use comma-separated ALLOWED_HOSTS and a single FRONTEND_URL including scheme and port.
-Keep DEBUG off except for local troubleshooting. Leave OpenAI and GitHub values empty.
+Keep DEBUG off except for local troubleshooting. OpenAI and GitHub App installation settings can stay empty.
 Never put credentials in the frontend, source control or a Docker build context.
 
 - `backend/config` uses Python 3.12, Django 5.2, DRF, Uvicorn ASGI, Channels,
@@ -114,5 +137,5 @@ and until stronger isolation is reviewed.
 
 ## Decisions pending
 Confirm contest rules and deadline, OpenAI model and API budget, GitHub App setup
-and runner threat model. Review session-cookie authentication before OAuth rollout.
+and runner threat model. Review OAuth deployment and callback configuration before public use.
 Performance and autonomous repair targets remain unmeasured. See [LICENSE](LICENSE).

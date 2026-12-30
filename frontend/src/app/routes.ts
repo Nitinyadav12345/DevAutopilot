@@ -21,6 +21,11 @@ export const sections = [
   ["settings", "Settings", "Manage workspace access and integrations."],
 ] as const;
 export const routes: Routes = [
+  {
+    path: "login",
+    title: "Sign in · DevAutopilot",
+    loadComponent: () => import("./login").then((m) => m.Login),
+  },
   ...sections.map(([path, title, description]) => ({
     path,
     title: title + " · DevAutopilot",

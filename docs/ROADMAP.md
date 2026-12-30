@@ -30,3 +30,9 @@ and Angular tests and production UI build were exercised locally. CI and pre-com
 checks are configured. Dashboard feature pages are placeholders. Merge review remains
 open. Next bounded task is GitHub OAuth state validation and session establishment
 with mocked provider tests before repository access.
+
+## DA-002 implementation record
+GitHub OAuth sign-in, session identity and CSRF-protected logout are implemented.
+Provider responses are mocked in tests. Live consent with a registered OAuth App
+remains unverified. Next implement workspace membership and authorization tests
+before granting access to installed repositories. Issue import remains pending.

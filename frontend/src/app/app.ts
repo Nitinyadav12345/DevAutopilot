@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { RouterLink, RouterLinkActive, RouterOutlet } from "@angular/router";
 import { catchError, of, switchMap, timer } from "rxjs";
 import { Activity, HealthService } from "./network";
+import { AuthService } from "./auth";
 import { sections } from "./routes";
 import { environment } from "../environment";
 
@@ -49,25 +50,44 @@ export class Status {
       }
     </header>
     <div class="md:flex">
-      <nav
+      <aside
         id="nav"
         class="md:block"
         [class.hidden]="!open()"
-        aria-label="Primary"
+        aria-label="Workspace"
       >
-        <p class="eyebrow">Navigation</p>
-        @for (item of sections; track item[0]) {
-          <a
-            [routerLink]="'/' + item[0]"
-            routerLinkActive="active"
-            ariaCurrentWhenActive="page"
-            (click)="open.set(false)"
-            ><span aria-hidden="true">{{ icons[$index] }}</span
-            >{{ item[1] }}</a
-          >
-        }
+        <nav aria-label="Primary">
+          <p class="eyebrow">Navigation</p>
+          @for (item of sections; track item[0]) {
+            <a
+              [routerLink]="'/' + item[0]"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+              (click)="open.set(false)"
+              ><span aria-hidden="true">{{ icons[$index] }}</span
+              >{{ item[1] }}</a
+            >
+          }
+        </nav>
+        <section class="account" aria-label="Account">
+          @if (auth.error()) {
+            <p role="alert">{{ auth.error() }}</p>
+            <button type="button" (click)="auth.refresh()">
+              Check session again
+            </button>
+          } @else if (auth.pending()) {
+            <p role="status">Updating session…</p>
+          } @else if (auth.user(); as user) {
+            <strong>{{ user.username }}</strong>
+            <button type="button" (click)="auth.logout()">Sign out</button>
+          } @else {
+            <a routerLink="/login" (click)="open.set(false)"
+              >Sign in with GitHub →</a
+            >
+          }
+        </section>
         <small>{{ label }}</small>
-      </nav>
+      </aside>
       <main>
         @if (activity.error()) {
           <p role="alert">
@@ -82,6 +102,7 @@ export class App {
   sections = sections;
   icons = ["⊞", "▤", "◎", "▷", "⑂", "▥", "⚙"];
   activity = inject(Activity);
+  readonly auth = inject(AuthService);
   open = signal(false);
   label = environment.label;
 }

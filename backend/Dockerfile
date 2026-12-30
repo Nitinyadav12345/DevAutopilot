@@ -5,4 +5,4 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && useradd -m -u 1000 app
 COPY --chown=app:app . .
 USER app
-CMD ["uvicorn","config.asgi:application","--host","0.0.0.0","--port","8000"]
+CMD ["uvicorn","config.asgi:application","--host","0.0.0.0","--port","8000","--no-access-log"]

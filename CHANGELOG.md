@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### DA-002
+- Added optional GitHub OAuth sign-in with one-time state, PKCE and Django sessions.
+- Added session details, CSRF-protected logout, Angular account controls and mocked provider tests.
+
 ### DA-001
 - Added Compose development services for PostgreSQL with pgvector, Redis, ASGI, Celery and Angular.
 - Added Django settings, UUID user migration, health and readiness probes, API errors and Swagger documentation.
