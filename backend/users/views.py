@@ -14,6 +14,9 @@ from rest_framework.response import Response
 from config.probes import Unavailable
 from config.serializers import ErrorSerializer
 from integrations.github_oauth import LoginRejected, ProviderUnavailable
+from users.permissions import authenticated_id
+from workspaces.serializers import WorkspaceSummary
+from workspaces.services import PAGE_SIZE, memberships_for
 
 from .models import User
 from .services import begin_login, finish_login
@@ -27,7 +30,7 @@ class UserSerializer(serializers.ModelSerializer):
 
 class SessionSerializer(serializers.Serializer):
     user = UserSerializer()
-    workspaces = serializers.ListField(child=serializers.DictField())
+    workspaces = WorkspaceSummary(many=True)
 
 
 def _failure(request: Request, *, unavailable: bool) -> HttpResponseRedirect:
@@ -84,7 +87,14 @@ def callback(request: Request) -> HttpResponseRedirect:
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def me(request: Request) -> Response:
-    return Response(SessionSerializer({"user": request.user, "workspaces": []}).data)
+    return Response(
+        SessionSerializer(
+            {
+                "user": request.user,
+                "workspaces": memberships_for(authenticated_id(request))[:PAGE_SIZE],
+            }
+        ).data
+    )
 
 
 @never_cache

@@ -36,3 +36,10 @@ GitHub OAuth sign-in, session identity and CSRF-protected logout are implemented
 Provider responses are mocked in tests. Live consent with a registered OAuth App
 remains unverified. Next implement workspace membership and authorization tests
 before granting access to installed repositories. Issue import remains pending.
+
+## DA-003 implementation record
+Workspace creation, session workspace summaries, member lists and owner-managed
+role changes and removal are implemented in the API and Settings. The database
+uses one role per membership. The owner administers access and can fulfill the
+solo-user responsibilities in future workflows. Next, scope GitHub App installation
+and repository selection to authorized workspaces before importing issues.

@@ -30,7 +30,10 @@ export const routes: Routes = [
     path,
     title: title + " · DevAutopilot",
     data: { title, description, path },
-    loadComponent: () => import("./page").then((m) => m.Page),
+    loadComponent:
+      path === "settings"
+        ? () => import("./workspaces/settings").then((m) => m.Settings)
+        : () => import("./page").then((m) => m.Page),
   })),
   { path: "**", redirectTo: "dashboard" },
 ];

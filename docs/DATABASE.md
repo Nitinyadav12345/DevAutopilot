@@ -46,3 +46,11 @@ erDiagram
 
 ## Indexing and retention
 B-tree indexes on repository/status, run/status, event run/seq, issue repository/number; full-text GIN on code chunks; optional HNSW cosine index after measuring retrieval quality. Configure embedding dimension at migration time (e.g. 1536 if selected model returns that size). Never mix dimensions/models in one index. Use protected FKs for audit-critical records, explicit deletion service for tenant purge, cascade ephemeral chunks/artifacts only after retention checks. Encrypt OAuth credentials if persistence is necessary; prefer server sessions and short-lived tokens. Store artifact paths, not large logs, in DB. Default retention 30 days for source and run artifacts; retain minimal audit metadata according to configured policy.
+
+## DA-003 ownership invariants
+The initial workspaces migration enforces one membership per workspace and user,
+a role check and a partial unique index allowing at most one owner membership.
+Creation atomically inserts the workspace and owner membership. The service checks
+both owner references before writing and locks the workspace during changes.
+These database constraints do not enforce a match between both references or
+require an owner membership to exist. Use the service for writes. User references are protected.

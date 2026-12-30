@@ -1,3 +1,4 @@
+import type { Workspace } from "./workspaces/api";
 import { HttpClient, HttpErrorResponse } from "@angular/common/http";
 import { Injectable, inject, signal } from "@angular/core";
 import { finalize, timeout } from "rxjs";
@@ -5,7 +6,7 @@ import { environment } from "../environment";
 
 interface Session {
   user: { id: string; username: string; github_user_id: number | null };
-  workspaces: unknown[];
+  workspaces: Workspace[];
 }
 
 @Injectable({ providedIn: "root" })

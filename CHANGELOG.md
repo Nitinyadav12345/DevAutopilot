@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### DA-003
+- Added workspace creation, owner-managed membership and role controls in Settings.
+- Added scoped workspace and member APIs, session summaries and database constraints.
+- Added permission, cross-workspace isolation, CSRF, rollback and UI tests.
+
 ### DA-002
 - Added optional GitHub OAuth sign-in with one-time state, PKCE and Django sessions.
 - Added session details, CSRF-protected logout, Angular account controls and mocked provider tests.

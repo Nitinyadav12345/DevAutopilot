@@ -1,0 +1,123 @@
+<section class="card">
+  <h2>Create workspace</h2>
+  <form (submit)="$event.preventDefault(); create(name)">
+    <label
+      >Workspace name
+      <input
+        #name
+        required
+        maxlength="100"
+        placeholder="Platform team"
+        [disabled]="busy()"
+      />
+    </label>
+    <button type="submit" class="primary" [disabled]="busy()">Create</button>
+  </form>
+</section>
+<div class="feedback" aria-live="polite">
+  @if (busy()) {
+    <p>Updating workspace…</p>
+  } @else if (error()) {
+    <p role="alert">{{ error() }}</p>
+  } @else if (notice()) {
+    <p>{{ notice() }}</p>
+  }
+</div>
+<section class="card" [attr.aria-busy]="busy()">
+  <div class="row">
+    <h2 class="mb-0">Membership</h2>
+    <button type="button" (click)="reload()" [disabled]="busy()">Reload</button>
+  </div>
+  @if (current(); as workspace) {
+    <label class="my-5"
+      >Workspace
+      <select #picker (change)="select(picker.value)" [disabled]="busy()">
+        @for (item of workspaces(); track item.id) {
+          <option [value]="item.id" [selected]="item.id === workspace.id">
+            {{ item.name }} · {{ item.id.slice(0, 8) }}
+          </option>
+        }
+      </select>
+    </label>
+    @if (workspace.role === "owner") {
+      <form
+        #addForm
+        (submit)="$event.preventDefault(); add(workspace, account, role.value)"
+      >
+        <label
+          >Member account ID
+          <input
+            #account
+            required
+            autocomplete="off"
+            maxlength="36"
+            placeholder="Account UUID"
+            [disabled]="busy()"
+          />
+        </label>
+        <label
+          >Role
+          <select #role [disabled]="busy()">
+            <option value="developer">Developer</option>
+            <option value="reviewer">Reviewer</option>
+          </select>
+        </label>
+        <button type="submit" class="primary" [disabled]="busy()">
+          Add member
+        </button>
+      </form>
+    } @else {
+      <p>
+        Your role is {{ workspace.role }}. Only the owner can change membership.
+      </p>
+    }
+    <ul class="mt-6">
+      @for (member of members(); track member.id) {
+        <li class="row">
+          <div>
+            <strong>{{ member.username }}</strong>
+            <p>{{ member.role }}</p>
+          </div>
+          @if (workspace.role === "owner" && member.role !== "owner") {
+            <div class="row" role="group" [attr.aria-label]="member.username">
+              @if (confirming() === member.id) {
+                <span>Remove {{ member.username }}?</span>
+                <button type="button" (click)="confirming.set('')">
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  class="remove"
+                  (click)="remove(workspace, member)"
+                >
+                  Confirm removal
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="change(workspace, member)"
+                >
+                  Make
+                  {{ member.role === "developer" ? "reviewer" : "developer" }}
+                </button>
+                <button
+                  type="button"
+                  [disabled]="busy()"
+                  class="remove"
+                  (click)="confirming.set(member.id)"
+                >
+                  Remove
+                </button>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  } @else if (!busy() && !error()) {
+    <p class="mt-4">
+      No workspaces yet. Create one or share your account ID with an owner.
+    </p>
+  }
+</section>

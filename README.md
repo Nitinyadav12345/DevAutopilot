@@ -6,18 +6,19 @@ The goal is to turn authorized GitHub issues into tested Python or Django patche
 publish a pull request only after explicit approval of the base SHA, patch hash and
 verification manifest.
 
-## DA-002 status
+## DA-003 status
 The foundation includes a working dashboard, API probes, generated schema, UUID users,
 PostgreSQL, Redis and a Celery worker. Feature pages describe planned capabilities.
-Optional GitHub sign-in creates a local session. Repository access, indexing,
-model invocation, sandbox execution and publication remain planned. The dashboard reports API liveness only.
+Signed-in users can create workspaces and manage team access in Settings.
+Repository access, indexing, model invocation, sandbox execution and publication
+remain planned. The dashboard reports API liveness only.
 
 ## Local quick start
 Use Git, Docker Engine or Desktop and Docker Compose v2.24+ with ports 4200 and 8000 free.
 From a new checkout on the implementation branch run
 
 ```sh
-git clone -b feature/github-oauth git@github.com:Nitinyadav12345/DevAutopilot.git
+git clone -b feature/workspace-membership git@github.com:Nitinyadav12345/DevAutopilot.git
 cd DevAutopilot
 cp -n .env.example .env
 docker compose up --build
@@ -57,6 +58,22 @@ Omit query strings from proxy logs, especially on OAuth callbacks. Uvicorn acces
 logging is disabled in the supplied configuration. No repository scopes are
 requested. The API uses the GitHub token once to read the public identity and
 discards it. Tests use mocked HTTPS responses and real PostgreSQL and Redis.
+
+## Workspaces and membership
+
+1. Sign in and open [Settings](http://localhost:4200/settings). Create a named
+   workspace. Your account becomes the sole owner.
+2. Ask another signed-in user to share their DevAutopilot account ID from Settings.
+   Paste that UUID into **Member account ID**, choose developer or reviewer and
+   select **Add member**. Access starts immediately. No invitation is sent.
+3. Select a workspace to view its roster. The owner can change a member's role or
+   remove them after confirmation. Membership changes apply on the next server
+   request. Use **Reload** to refresh an open page.
+
+Developers and reviewers have read-only access to the membership list. Their
+future issue, run and approval permissions remain separate from workspace
+administration. Workspace ownership transfer, repository access and GitHub
+installation permissions are outside this feature. There is no global user directory.
 
 ## Settings and architecture
 See [.env.example](.env.example). Its database defaults are disposable local values.

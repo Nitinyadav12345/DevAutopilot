@@ -7,6 +7,13 @@ Base path /api/v1. JSON, UTC ISO-8601 timestamps, UUID IDs. Same-origin secure H
 | GET | /auth/github/callback | code,state | 302 UI redirect |
 | GET | /auth/me | none | 200 user, workspaces |
 | POST | /auth/logout | none | 204 |
+| GET | /workspaces | cursor | 200 workspace page |
+| POST | /workspaces | name | 201 workspace summary |
+| GET | /workspaces/{workspace_id} | none | 200 workspace summary |
+| GET | /workspaces/{workspace_id}/members | cursor | 200 member page |
+| POST | /workspaces/{workspace_id}/members | user_id, role | 201 membership |
+| PATCH | /workspaces/{workspace_id}/members/{member_id} | role | 200 membership |
+| DELETE | /workspaces/{workspace_id}/members/{member_id} | none | 204 |
 | GET | /repositories | cursor | 200 paginated repositories |
 | POST | /repositories/connect | installation_id, github_repo_id | 201 repository |
 | DELETE | /repositories/{id} | none | 202 disconnect/purge scheduled |
@@ -74,8 +81,31 @@ Use the same frontend origin for the entire flow. Responses disable caching.
   (`Sec-Fetch-Mode: navigate`) these errors instead redirect to `/login` with
   `error=rejected` or `error=unavailable`. No supplied return URL is honored.
 - GET `/auth/me` returns the session user (UUID id, username and github_user_id)
-  and an empty workspaces array until membership support lands. It ensures the
-  csrftoken cookie is set. The sessionid cookie is HttpOnly and SameSite=Lax.
+  and up to 100 workspace summaries. It also sets the csrftoken cookie. Use
+  GET `/workspaces` for full pagination. The sessionid cookie is HttpOnly and SameSite=Lax.
 - POST `/auth/logout` requires X-CSRFToken and returns 204. A missing or invalid
   CSRF token returns 403 for signed-in callers. Both session endpoints return
   401 without an authenticated session.
+
+## DA-003 workspace access
+All workspace routes require an authenticated session. Use the paths in the
+table without trailing slashes. Supply X-CSRFToken for writes.
+
+- Any signed-in user can create a workspace. The server derives the owner from
+  the session and creates the owner membership in the same transaction. Only
+  `name` is accepted (trimmed, 1–100 characters). Names may repeat.
+- Workspace summaries contain `id`, `name`, `owner_id` and the caller's `role`.
+  Lists contain only workspaces where the caller has a current membership.
+- Members can read their workspace and roster. Roster entries contain `id`
+  (membership UUID), `user_id` (account UUID), `username` and `role`.
+  List endpoints return `{items, next_cursor}` with at most 100 items. Pass the
+  non-null cursor as `?cursor=...` on the same endpoint to continue.
+- Only the owner can add active local accounts, change roles or remove members.
+  POST takes a DevAutopilot account UUID. PATCH and DELETE use the membership
+  UUID under its own workspace. Assignable roles are `developer` and `reviewer`.
+  Ownership cannot be transferred or revoked through these endpoints.
+- Invalid fields or roles return 400. Missing authentication returns 401.
+  Member writes without ownership or invalid CSRF return 403. Inaccessible
+  workspaces, unknown or inactive target accounts and missing or mismatched
+  membership IDs return 404. Duplicate membership and attempted changes to
+  the owner's membership return 409. All failures use the v1 error envelope.

@@ -37,6 +37,7 @@ def readiness(request: Request) -> Response:
 
 
 urlpatterns = [
+    path("api/v1/", include("workspaces.urls")),
     path("api/v1/auth/", include("users.urls")),
     path("api/v1/health/", health),
     path("api/v1/readiness/", readiness),

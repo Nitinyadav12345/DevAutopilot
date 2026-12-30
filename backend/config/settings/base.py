@@ -96,6 +96,10 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 SPECTACULAR_SETTINGS = {
+    "ENUM_NAME_OVERRIDES": {
+        "WorkspaceRole": "workspaces.models.Role",
+        "AssignableRole": "workspaces.services.ASSIGNABLE_ROLES",
+    },
     "TITLE": "DevAutopilot API",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
